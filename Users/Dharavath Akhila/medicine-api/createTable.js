@@ -1,21 +1,27 @@
 // createTable.js
-import { CreateTableCommand } from "@aws-sdk/client-dynamodb";
-import client from "./db.js"; // 👈 import the local client
 
+import { DynamoDBClient, CreateTableCommand } from "@aws-sdk/client-dynamodb";
+
+// Set up the DynamoDB client
+const client = new DynamoDBClient({ region: "ap-south-1" }); // 👈 change region if needed
+
+// Define the table parameters
+const params = {
+  TableName: "Medicines",
+  KeySchema: [{ AttributeName: "medicineId", KeyType: "HASH" }],
+  AttributeDefinitions: [{ AttributeName: "medicineId", AttributeType: "S" }],
+  BillingMode: "PAY_PER_REQUEST", // 👈 on-demand pricing, no need to define throughput
+};
+
+// Async function to create the table
 async function createTable() {
-  const params = {
-    TableName: "Medicines",
-    KeySchema: [{ AttributeName: "medicineId", KeyType: "HASH" }],
-    AttributeDefinitions: [{ AttributeName: "medicineId", AttributeType: "S" }],
-    BillingMode: "PAY_PER_REQUEST"
-  };
-
   try {
-    await client.send(new CreateTableCommand(params));
-    console.log("✅ Table created successfully in DynamoDB Local");
+    const result = await client.send(new CreateTableCommand(params));
+    console.log("✅ Table created successfully:", result);
   } catch (err) {
-    console.error("❌ Error:", err);
+    console.error("❌ Error creating table:", err);
   }
 }
 
 createTable();
+
